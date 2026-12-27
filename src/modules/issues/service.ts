@@ -23,7 +23,7 @@ const TRACKED_FIELDS = [
   'estimate_points',
 ] as const;
 
-/** Issue with assignees and labels included (the standard response shape). */
+/** Issue with assignees, labels, and modules included (the standard response shape). */
 type IssueWithRelations = Prisma.IssueGetPayload<{
   include: {
     assignees: {
@@ -32,6 +32,7 @@ type IssueWithRelations = Prisma.IssueGetPayload<{
       };
     };
     labels: { include: { label: true } };
+    modules: { include: { module: { select: { id: true; name: true; status: true } } } };
   };
 }>;
 
@@ -40,6 +41,7 @@ const INCLUDE_RELATIONS = {
     include: { user: { select: { id: true, email: true, display_name: true, avatar_url: true } } },
   },
   labels: { include: { label: true } },
+  modules: { include: { module: { select: { id: true, name: true, status: true } } } },
 } as const;
 
 async function resolveProject(

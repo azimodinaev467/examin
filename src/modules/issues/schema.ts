@@ -80,6 +80,7 @@ const issueShape = {
     state_id: { type: 'string' },
     priority: { type: 'string', enum: PRIORITIES },
     parent_id: { type: 'string', nullable: true },
+    cycle_id: { type: 'string', nullable: true },
     estimate_points: { type: 'number', nullable: true },
     start_date: { type: 'string', nullable: true },
     due_date: { type: 'string', nullable: true },
@@ -90,6 +91,7 @@ const issueShape = {
     updated_at: { type: 'string', format: 'date-time' },
     assignees: { type: 'array', items: { type: 'object' } },
     labels: { type: 'array', items: { type: 'object' } },
+    modules: { type: 'array', items: { type: 'object' } },
   },
 } as const;
 
