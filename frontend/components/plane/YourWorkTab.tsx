@@ -2,14 +2,23 @@
 
 import { useEffect, useState } from "react"
 import axios from "axios"
+import type { DraftState } from "./draftUtils"
+import type { EditableIssue } from "./IssueUpdateModal"
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:3000/api/v1"
 
-const YourWorkTab = ({ workspaceSlug, projectId }) => {
-  const [filter, setFilter] = useState("all")
-  const [states, setStates] = useState([])
-  const [issues, setIssues] = useState([])
+interface YourWorkTabProps {
+  workspaceSlug: string
+  projectId: string
+}
+
+type WorkFilter = "all" | "active" | "urgent" | "completed"
+
+const YourWorkTab = ({ workspaceSlug, projectId }: YourWorkTabProps) => {
+  const [filter, setFilter] = useState<WorkFilter>("all")
+  const [states, setStates] = useState<DraftState[]>([])
+  const [issues, setIssues] = useState<EditableIssue[]>([])
 
   useEffect(() => {
     if (!projectId) return
@@ -19,15 +28,15 @@ const YourWorkTab = ({ workspaceSlug, projectId }) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {}
 
     axios
-      .get(`${API_URL}/workspaces/${workspaceSlug}/projects/${projectId}/states/`, { headers })
+      .get<DraftState[]>(`${API_URL}/workspaces/${workspaceSlug}/projects/${projectId}/states/`, { headers })
       .then((res) => setStates(res.data))
 
     axios
-      .get(`${API_URL}/workspaces/${workspaceSlug}/projects/${projectId}/issues/`, { headers })
+      .get<{ data?: EditableIssue[] }>(`${API_URL}/workspaces/${workspaceSlug}/projects/${projectId}/issues/`, { headers })
       .then((res) => setIssues(res.data.data || []))
   }, [workspaceSlug, projectId])
 
-  const getState = (id) => {
+  const getState = (id: string) => {
     return states.find((s) => s.id === id)
   }
 
@@ -45,10 +54,10 @@ const YourWorkTab = ({ workspaceSlug, projectId }) => {
         <h2 className="text-lg font-semibold">Your work</h2>
         <div className="flex gap-1 rounded-md border border-[#242428] bg-[#161618] p-1 text-xs">
           {[
-            { id: "all", label: "All" },
-            { id: "active", label: "In Progress" },
-            { id: "urgent", label: "High / Urgent" },
-            { id: "completed", label: "Completed" },
+            { id: "all" as const, label: "All" },
+            { id: "active" as const, label: "In Progress" },
+            { id: "urgent" as const, label: "High / Urgent" },
+            { id: "completed" as const, label: "Completed" },
           ].map((f) => (
             <button
               key={f.id}

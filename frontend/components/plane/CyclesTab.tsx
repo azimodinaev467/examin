@@ -7,13 +7,25 @@ import {
   useDeleteCycleMutation,
 } from "@/store/projectApi"
 
-const CyclesTab = ({ workspaceSlug, projectId }) => {
+interface CyclesTabProps {
+  workspaceSlug: string
+  projectId: string
+}
+
+interface CycleForm {
+  name: string
+  description: string
+  start_date: string
+  end_date: string
+}
+
+const CyclesTab = ({ workspaceSlug, projectId }: CyclesTabProps) => {
   const { data: cycles = [] } = useGetCyclesQuery({ workspaceSlug, projectId })
   const [createCycle] = useCreateCycleMutation()
   const [deleteCycle] = useDeleteCycleMutation()
-  const { register, handleSubmit, reset } = useForm()
+  const { register, handleSubmit, reset } = useForm<CycleForm>()
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: CycleForm) => {
     await createCycle({
       workspaceSlug,
       projectId,

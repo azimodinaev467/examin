@@ -1,5 +1,11 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
 
+interface WorkspaceSummary {
+  id: string
+  name: string
+  slug: string
+}
+
 export const workspaceApi = createApi({
   reducerPath: "workspaceApi",
   baseQuery: fetchBaseQuery({
@@ -18,12 +24,12 @@ export const workspaceApi = createApi({
   }),
   tagTypes: ["Workspaces", "Members"],
   endpoints: (builder) => ({
-    getWorkspaces: builder.query({
+    getWorkspaces: builder.query<WorkspaceSummary[], void>({
       query: () => "/workspaces/",
       providesTags: ["Workspaces"],
     }),
 
-    createWorkspace: builder.mutation({
+    createWorkspace: builder.mutation<WorkspaceSummary, { name: string; slug: string }>({
       query: (body) => ({ url: "/workspaces/", method: "POST", body }),
       invalidatesTags: ["Workspaces"],
     }),
@@ -99,7 +105,7 @@ export const workspaceApi = createApi({
       invalidatesTags: ["Workspaces", "Members"],
     }),
 
-    getInviteByToken: builder.query({
+    getInviteByToken: builder.query<{ email: string; role: string }, string>({
       query: (token) => `/invites/${token}`,
     }),
 

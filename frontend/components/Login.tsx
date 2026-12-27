@@ -6,6 +6,11 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { Mail, Lock, Eye, EyeOff, Layers, ArrowRight } from "lucide-react"
 
+interface LoginForm {
+  email: string
+  pass: string
+}
+
 const Login = () => {
   const router = useRouter()
   const [showPass, setShowPass] = useState(false)
@@ -15,11 +20,11 @@ const Login = () => {
     register,
     handleSubmit,
     formState: { isSubmitting },
-  } = useForm({
+  } = useForm<LoginForm>({
     defaultValues: { email: "", pass: "" },
   })
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: LoginForm) => {
     setErrorMsg("")
     try {
       const res = await axios.post(

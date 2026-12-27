@@ -10,6 +10,25 @@ import {
   useAcceptInviteMutation,
 } from "@/store/workspaceApi"
 
+interface WorkspaceForm {
+  name: string
+  slug: string
+}
+
+interface InviteForm {
+  token: string
+}
+
+function getWorkspaceErrorMessage(error: unknown): string {
+  if (error && typeof error === "object" && "data" in error) {
+    const data = error.data
+    if (data && typeof data === "object" && "error" in data && data.error && typeof data.error === "object" && "message" in data.error && typeof data.error.message === "string") {
+      return data.error.message
+    }
+  }
+  return "Ошибка создания workspace"
+}
+
 const WorkspaceSetup = () => {
   const router = useRouter()
   const { data: workspaces = [], isLoading, isError, error, refetch } = useGetWorkspacesQuery(undefined)
@@ -17,32 +36,32 @@ const WorkspaceSetup = () => {
   const [fetchInvite, { data: inviteData }] = useLazyGetInviteByTokenQuery()
   const [acceptInvite] = useAcceptInviteMutation()
 
-  const [mode, setMode] = useState("empty")
+  const [mode, setMode] = useState<"empty" | "create" | "invites">("empty")
   const [errorMsg, setErrorMsg] = useState("")
 
-  const { register, handleSubmit, setValue, reset } = useForm()
-  const inviteForm = useForm()
+  const { register, handleSubmit, setValue, reset } = useForm<WorkspaceForm>()
+  const inviteForm = useForm<InviteForm>()
 
   useEffect(() => {
-    if (isError && error?.status === 401) {
+    if (isError && error && "status" in error && error.status === 401) {
       localStorage.removeItem("token")
       localStorage.removeItem("access_token")
       router.replace("/login")
     }
   }, [isError, error, router])
 
-  const onCreate = async (data) => {
+  const onCreate = async (data: WorkspaceForm) => {
     setErrorMsg("")
     try {
       const ws = await createWorkspace(data).unwrap()
       reset()
       router.replace(`/${ws.slug}`)
-    } catch (err) {
-      setErrorMsg(err?.data?.error?.message || "Ошибка создания workspace")
+    } catch (err: unknown) {
+      setErrorMsg(getWorkspaceErrorMessage(err))
     }
   }
 
-  const onCheckInvite = async (data) => {
+  const onCheckInvite = async (data: InviteForm) => {
     setErrorMsg("")
     try {
       await fetchInvite(data.token).unwrap()

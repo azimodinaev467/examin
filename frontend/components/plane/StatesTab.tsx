@@ -8,16 +8,40 @@ import {
   useDeleteStateMutation,
 } from "@/store/projectApi"
 
-const StatesTab = ({ workspaceSlug, projectId }) => {
+interface StatesTabProps {
+  workspaceSlug: string
+  projectId: string
+}
+
+interface StateForm {
+  name: string
+  group: string
+  color: string
+}
+
+function getStateErrorMessage(error: unknown): string {
+  if (error && typeof error === "object" && "data" in error) {
+    const data = error.data
+    if (data && typeof data === "object") {
+      if ("error" in data && data.error && typeof data.error === "object" && "message" in data.error && typeof data.error.message === "string") {
+        return data.error.message
+      }
+      if ("message" in data && typeof data.message === "string") return data.message
+    }
+  }
+  return "Не удалось удалить статус"
+}
+
+const StatesTab = ({ workspaceSlug, projectId }: StatesTabProps) => {
   const { data: states = [] } = useGetStatesQuery({ workspaceSlug, projectId })
   const [createState] = useCreateStateMutation()
   const [deleteState] = useDeleteStateMutation()
   const [errorMsg, setErrorMsg] = useState("")
-  const { register, handleSubmit, reset } = useForm({
+  const { register, handleSubmit, reset } = useForm<StateForm>({
     defaultValues: { group: "backlog", color: "#3b82f6" },
   })
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: StateForm) => {
     setErrorMsg("")
     const res = await createState({
       workspaceSlug,
@@ -30,7 +54,7 @@ const StatesTab = ({ workspaceSlug, projectId }) => {
     if (!res.error) reset()
   }
 
-  const handleDelete = async (stateId) => {
+  const handleDelete = async (stateId: string) => {
     setErrorMsg("")
     const otherState = states.find((st) => st.id !== stateId)
     const res = await deleteState({
@@ -39,13 +63,7 @@ const StatesTab = ({ workspaceSlug, projectId }) => {
       stateId,
       transfer_to_state_id: otherState?.id,
     })
-    if (res.error) {
-      setErrorMsg(
-        res.error?.data?.error?.message ||
-          res.error?.data?.message ||
-          "Не удалось удалить статус"
-      )
-    }
+    if (res.error) setErrorMsg(getStateErrorMessage(res.error))
   }
 
   return (

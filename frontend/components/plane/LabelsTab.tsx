@@ -7,13 +7,23 @@ import {
   useDeleteLabelMutation,
 } from "@/store/projectApi"
 
-const LabelsTab = ({ workspaceSlug, projectId }) => {
+interface LabelsTabProps {
+  workspaceSlug: string
+  projectId: string
+}
+
+interface LabelForm {
+  name: string
+  color: string
+}
+
+const LabelsTab = ({ workspaceSlug, projectId }: LabelsTabProps) => {
   const { data: labels = [] } = useGetLabelsQuery({ workspaceSlug, projectId })
   const [createLabel] = useCreateLabelMutation()
   const [deleteLabel] = useDeleteLabelMutation()
-  const { register, handleSubmit, reset } = useForm()
+  const { register, handleSubmit, reset } = useForm<LabelForm>()
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: LabelForm) => {
     await createLabel({ workspaceSlug, projectId, ...data })
     reset()
   }

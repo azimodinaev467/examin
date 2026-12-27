@@ -40,6 +40,7 @@ import MembersTab from "@/components/plane/MembersTab"
 import HomeTab from "@/components/plane/HomeTab"
 import DraftsTab from "@/components/plane/DraftsTab"
 import IssueUpdateModal from "@/components/plane/IssueUpdateModal"
+import type { EditableIssue } from "@/components/plane/IssueUpdateModal"
 import YourWorkTab from "@/components/plane/YourWorkTab"
 import StickiesTab from "@/components/plane/StickiesTab"
 import {
@@ -61,7 +62,23 @@ const MORE_ITEMS = [
   { id: "trash", label: "Trash", icon: Trash2 },
 ]
 
-const WorkspaceShell = ({ workspaceSlug }) => {
+interface WorkspaceShellProps {
+  workspaceSlug: string
+}
+
+interface ProjectForm {
+  name: string
+  identifier: string
+}
+
+interface IssueForm {
+  title: string
+  description: string
+  state_id: string
+  priority: string
+}
+
+const WorkspaceShell = ({ workspaceSlug }: WorkspaceShellProps) => {
   const router = useRouter()
 
   const { data: projects = [], isLoading } = useGetProjectsQuery(workspaceSlug)
@@ -79,7 +96,7 @@ const WorkspaceShell = ({ workspaceSlug }) => {
   const [showProjectForm, setShowProjectForm] = useState(false)
   const [showIssueForm, setShowIssueForm] = useState(false)
   const [showDiscardDraftPrompt, setShowDiscardDraftPrompt] = useState(false)
-  const [selectedIssue, setSelectedIssue] = useState(null)
+  const [selectedIssue, setSelectedIssue] = useState<EditableIssue | null>(null)
 
   const rawDraftsSnapshot = useSyncExternalStore(
     subscribeDraftsStorage,
@@ -102,8 +119,8 @@ const WorkspaceShell = ({ workspaceSlug }) => {
   const [updateIssue] = useUpdateIssueMutation()
   const [deleteIssue] = useDeleteIssueMutation()
 
-  const projectForm = useForm()
-  const issueForm = useForm()
+  const projectForm = useForm<ProjectForm>()
+  const issueForm = useForm<IssueForm>()
 
   const handleLogout = () => {
     localStorage.removeItem("token")
@@ -111,7 +128,7 @@ const WorkspaceShell = ({ workspaceSlug }) => {
     router.replace("/login")
   }
 
-  const onCreateProject = async (data) => {
+  const onCreateProject = async (data: ProjectForm) => {
     const res = await createProject({
       workspaceSlug,
       name: data.name,
@@ -123,7 +140,7 @@ const WorkspaceShell = ({ workspaceSlug }) => {
     setTab("issues")
   }
 
-  const onCreateIssue = async (data) => {
+  const onCreateIssue = async (data: IssueForm) => {
     await createIssue({ workspaceSlug, projectId: currentProjectId, ...data }).unwrap()
     issueForm.reset()
     setShowIssueForm(false)
@@ -174,7 +191,7 @@ const WorkspaceShell = ({ workspaceSlug }) => {
     setShowIssueForm(false)
   }
 
-  const openEditIssue = (iss) => {
+  const openEditIssue = (iss: EditableIssue) => {
     setSelectedIssue(iss)
   }
 

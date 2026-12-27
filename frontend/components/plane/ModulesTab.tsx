@@ -7,15 +7,28 @@ import {
   useDeleteModuleMutation,
 } from "@/store/projectApi"
 
-const ModulesTab = ({ workspaceSlug, projectId }) => {
+interface ModulesTabProps {
+  workspaceSlug: string
+  projectId: string
+}
+
+interface ModuleForm {
+  name: string
+  status: string
+  description: string
+  start_date: string
+  target_date: string
+}
+
+const ModulesTab = ({ workspaceSlug, projectId }: ModulesTabProps) => {
   const { data: modules = [] } = useGetModulesQuery({ workspaceSlug, projectId })
   const [createModule] = useCreateModuleMutation()
   const [deleteModule] = useDeleteModuleMutation()
-  const { register, handleSubmit, reset } = useForm({
+  const { register, handleSubmit, reset } = useForm<ModuleForm>({
     defaultValues: { status: "backlog" },
   })
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: ModuleForm) => {
     const res = await createModule({
       workspaceSlug,
       projectId,

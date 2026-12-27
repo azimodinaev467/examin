@@ -8,6 +8,25 @@ import { useAddUserMutation } from "@/store/rtodo"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
+interface RegistrationForm {
+  name: string
+  email: string
+  pass: string
+}
+
+function getRegistrationError(error: unknown): string {
+  if (error && typeof error === "object" && "data" in error) {
+    const data = error.data
+    if (data && typeof data === "object") {
+      if ("error" in data && data.error && typeof data.error === "object" && "message" in data.error && typeof data.error.message === "string") {
+        return data.error.message
+      }
+      if ("message" in data && typeof data.message === "string") return data.message
+    }
+  }
+  return "Ошибка регистрации"
+}
+
 const Regis = () => {
   const [addUser] = useAddUserMutation()
   const router = useRouter()
@@ -17,11 +36,11 @@ const Regis = () => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({
+  } = useForm<RegistrationForm>({
     defaultValues: { name: "", email: "", pass: "" },
   })
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: RegistrationForm) => {
     setErrorMsg("")
     const newUser = {
       name: data.name,
@@ -31,12 +50,8 @@ const Regis = () => {
     try {
       await addUser(newUser).unwrap()
       router.replace("/login")
-    } catch (error) {
-      setErrorMsg(
-        error?.data?.error?.message ||
-          error?.data?.message ||
-          "Ошибка регистрации"
-      )
+    } catch (error: unknown) {
+      setErrorMsg(getRegistrationError(error))
     }
   }
 

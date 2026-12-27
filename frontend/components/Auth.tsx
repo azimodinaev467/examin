@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import type { ReactNode } from "react"
 
-const Auth = ({ children }) => {
+const Auth = ({ children }: { children: ReactNode }) => {
   const router = useRouter()
   const pathname = usePathname()
-  const [token, setToken] = useState(null)
+  const [token, setToken] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {

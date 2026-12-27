@@ -11,30 +11,45 @@ const COLORS = [
   { value: "#4c1d95", name: "Purple" },
 ]
 
-const StickiesTab = ({ workspaceSlug }) => {
+interface StickiesTabProps {
+  workspaceSlug: string
+}
+
+interface StickyNote {
+  id: number
+  text: string
+  color: string
+}
+
+interface StickyForm {
+  text: string
+  color: string
+}
+
+const StickiesTab = ({ workspaceSlug }: StickiesTabProps) => {
   const storageKey = `stickies_${workspaceSlug}`
-  const [notes, setNotes] = useState([])
-  const { register, handleSubmit, reset } = useForm({
+  const [notes, setNotes] = useState<StickyNote[]>([])
+  const { register, handleSubmit, reset } = useForm<StickyForm>({
     defaultValues: { color: COLORS[0].value },
   })
 
   useEffect(() => {
     const saved = localStorage.getItem(storageKey)
-    if (saved) setNotes(JSON.parse(saved))
+    if (saved) setNotes(JSON.parse(saved) as StickyNote[])
   }, [storageKey])
 
-  const saveNotes = (next) => {
+  const saveNotes = (next: StickyNote[]) => {
     setNotes(next)
     localStorage.setItem(storageKey, JSON.stringify(next))
   }
 
-  const onSubmit = (data) => {
-    const note = { id: Date.now(), text: data.text, color: data.color }
+  const onSubmit = (data: StickyForm) => {
+    const note: StickyNote = { id: Date.now(), text: data.text, color: data.color }
     saveNotes([note, ...notes])
     reset()
   }
 
-  const removeNote = (id) => {
+  const removeNote = (id: number) => {
     saveNotes(notes.filter((n) => n.id !== id))
   }
 

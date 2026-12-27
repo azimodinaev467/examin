@@ -9,17 +9,26 @@ import {
   useRemoveWsMemberMutation,
 } from "@/store/projectApi"
 
-const MembersTab = ({ workspaceSlug }) => {
+interface MembersTabProps {
+  workspaceSlug: string
+}
+
+interface MemberInviteForm {
+  email: string
+  role: string
+}
+
+const MembersTab = ({ workspaceSlug }: MembersTabProps) => {
   const { data: members = [] } = useGetWsMembersQuery(workspaceSlug)
   const [inviteMember] = useInviteWsMemberMutation()
   const [updateRole] = useUpdateWsMemberRoleMutation()
   const [removeMember] = useRemoveWsMemberMutation()
-  const { register, handleSubmit, reset } = useForm({
+  const { register, handleSubmit, reset } = useForm<MemberInviteForm>({
     defaultValues: { role: "member" },
   })
   const [info, setInfo] = useState("")
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: MemberInviteForm) => {
     try {
       const res = await inviteMember({ workspaceSlug, ...data }).unwrap()
       setInfo("Token: " + res.token)
